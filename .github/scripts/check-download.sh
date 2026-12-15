@@ -41,7 +41,8 @@ case "$FILE" in
     ;;
   *.zip)
     DIR=$(mktemp -d)
-    unzip -q "$FILE" -d "$DIR"
+    # Windows' own tar reads a .zip; Git Bash on the runners has no unzip any more
+    "$(cygpath -S)/tar.exe" -xf "$(cygpath -w "$FILE")" -C "$(cygpath -w "$DIR")"
     EXE="$DIR/$NAME/$NAME.exe"
     [ -f "$EXE" ] || { echo "no $NAME/$NAME.exe in $FILE" >&2; exit 1; }
     LOG="$(cygpath -u "$LOCALAPPDATA")/$NAME/agent.log"
