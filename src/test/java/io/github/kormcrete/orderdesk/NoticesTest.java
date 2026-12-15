@@ -14,7 +14,6 @@ class NoticesTest {
         InputStream in = getClass().getClassLoader().getResourceAsStream("META-INF/THIRD-PARTY-NOTICES.txt");
         assertThat(in).isNotNull();
         String text = new Scanner(in, "UTF-8").useDelimiter("\\A").next();
-        assertThat(text).contains("FlatLaf", "JSVG", "Jannis Weis", "MigLayout", "Mikael Grev", "Lucide", "Cole Bemis",
-                "lagoon-theme", "Copyright 2026 kormcrete and the lagoon-theme contributors");
+        assertThat(text).contains("FlatLaf", "JSVG", "Jannis Weis", "MigLayout", "Mikael Grev", "Lucide", "Cole Bemis");
     }
 }

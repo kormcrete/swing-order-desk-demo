@@ -1,6 +1,5 @@
 package io.github.kormcrete.orderdesk.ui;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import io.github.kormcrete.orderdesk.model.Order;
 import io.github.kormcrete.orderdesk.model.Seed;
 import io.github.kormcrete.orderdesk.model.Store;
@@ -11,6 +10,9 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.border.LineBorder;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.time.LocalDate;
@@ -21,8 +23,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class OrderPanelTest {
-
-    private static final String FULL_BORDER = FlatClientProperties.TABBED_PANE_HAS_FULL_BORDER;
 
     private final Store store = Seed.store(() -> LocalDate.of(2026, 10, 12));
     private final RecordingWorkspace workspace = new RecordingWorkspace();
@@ -53,23 +53,20 @@ class OrderPanelTest {
     }
 
     @Test
-    void theTabsGetALineAroundThemExceptUnderLagoonWhereTheTabbedPaneDrawsItsOwnFullBorder() {
+    void theTabsGetALineAroundThemInBothThemes() {
         OrderPanel panel = panel("ORD-1636");
         Edt.run(() -> {
             JComponent box = (JComponent) panel.details().getParent();
-            assertThat(box.getBorder()).isNotNull();
-            assertThat(panel.details().getClientProperty(FULL_BORDER)).isEqualTo(false);
+            assertThat(((LineBorder) box.getBorder()).getLineColor()).isEqualTo(UIManager.getColor("Component.borderColor"));
+            Color light = UIManager.getColor("Component.borderColor");
             try {
-                Theme.lagoon();
+                Theme.dark();
                 SwingUtilities.updateComponentTreeUI(panel);
-                assertThat(box.getBorder()).isNull();
-                assertThat(panel.details().getClientProperty(FULL_BORDER)).isEqualTo(true);
+                Color line = ((LineBorder) box.getBorder()).getLineColor();
+                assertThat(line).isEqualTo(UIManager.getColor("Component.borderColor")).isNotEqualTo(light);
             } finally {
                 Theme.light();
             }
-            SwingUtilities.updateComponentTreeUI(panel);
-            assertThat(box.getBorder()).isNotNull();
-            assertThat(panel.details().getClientProperty(FULL_BORDER)).isEqualTo(false);
         });
     }
 

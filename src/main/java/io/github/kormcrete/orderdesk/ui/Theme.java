@@ -4,24 +4,18 @@ import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.ui.FlatEmptyBorder;
-import io.github.kormcrete.flatlaf.lagoon.FlatLagoonDarkLaf;
-import io.github.kormcrete.flatlaf.lagoon.FlatLagoonLaf;
-import io.github.kormcrete.flatlaf.lagoon.FlatLagoonSoftDarkLaf;
-import io.github.kormcrete.flatlaf.lagoon.FlatLagoonSoftLaf;
 
 import javax.swing.UIDefaults;
 import javax.swing.UIManager;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.InsetsUIResource;
-import java.awt.Color;
 import java.awt.Dimension;
 
 /**
- * FlatLaf Light, Dark or Kormcrete's Lagoon (Gloss or Soft, light or dark), switched live from View ▸ Theme. {@code FlatLaf.setup} resets every
- * default, so the Order Desk values below are put again on each switch: the app's own colour keys
- * ({@code OrderDesk.*}) that styles refer to as {@code $OrderDesk.muted}, and in every theme roomier tables and
- * controls, and tables with lines between the rows only. Light and Dark also get a grey header and tab strip and a
- * line around an order's tabs; under Lagoon the tabbed pane draws that line itself (its full border).
+ * FlatLaf Light or Dark, switched live from View ▸ Theme. {@code FlatLaf.setup} resets every default, so the Order Desk
+ * values below are put again on each switch: the app's own colour keys ({@code OrderDesk.*}) that styles refer to as
+ * {@code $OrderDesk.muted}, roomier tables and controls, tables with lines between the rows only, and a grey header and
+ * tab strip.
  */
 final class Theme {
 
@@ -31,8 +25,6 @@ final class Theme {
     static final String CARD_BACKGROUND = "OrderDesk.cardBackground";
     /** A soft line: the terms card, the status bar divider, the wizard's step rule. */
     static final String SOFT_BORDER = "OrderDesk.softBorder";
-    /** True when an order's tabs get a line around them; under Lagoon their tabbed pane draws its full border. */
-    static final String BOXED_TABS = "OrderDesk.boxedTabs";
 
     private Theme() {
     }
@@ -43,50 +35,6 @@ final class Theme {
 
     static void dark() {
         apply(new FlatDarkLaf());
-    }
-
-    static void lagoon() {
-        lagoon(new FlatLagoonLaf());
-    }
-
-    static void lagoonSoft() {
-        lagoon(new FlatLagoonSoftLaf());
-    }
-
-    static void lagoonDark() {
-        lagoon(new FlatLagoonDarkLaf());
-    }
-
-    static void lagoonSoftDark() {
-        lagoon(new FlatLagoonSoftDarkLaf());
-    }
-
-    /**
-     * Not {@code FlatLagoonLaf.setup()}: that puts Lagoon's font into UIManager, where it would outlive a switch. The
-     * dark Lagoons get Order Desk's colours from their own palette, so the captions and the terms card stay as calm as
-     * their text.
-     */
-    private static void lagoon(FlatLaf laf) {
-        FlatLaf.setup(laf);
-        UIDefaults defaults = UIManager.getLookAndFeelDefaults();
-        if (laf.isDark()) {
-            Color text = defaults.getColor("Label.foreground");
-            Color ground = defaults.getColor("Panel.background");
-            defaults.put(MUTED, new ColorUIResource(mix(text, ground, .7f)));
-            defaults.put(CARD_BACKGROUND, new ColorUIResource(mix(text, ground, .06f)));
-            defaults.put(SOFT_BORDER, new ColorUIResource(defaults.getColor("Table.gridColor")));
-        } else {
-            colors(defaults, false);
-        }
-        sizes(defaults);
-        FlatLaf.updateUI();
-    }
-
-    /** {@code a} weighted {@code wa}, {@code b} the rest. */
-    private static Color mix(Color a, Color b, float wa) {
-        return new Color(Math.round(a.getRed() * wa + b.getRed() * (1 - wa)),
-                Math.round(a.getGreen() * wa + b.getGreen() * (1 - wa)),
-                Math.round(a.getBlue() * wa + b.getBlue() * (1 - wa)));
     }
 
     /**
@@ -109,12 +57,11 @@ final class Theme {
         defaults.put("TabbedPane.inactiveUnderlineColor", UIManager.getColor("TabbedPane.underlineColor"));
         defaults.put("TabbedPane.foreground", UIManager.getColor(MUTED));
         defaults.put("TabbedPane.selectedForeground", UIManager.getColor("Label.foreground"));
-        defaults.put(BOXED_TABS, true);
         FlatLaf.updateUI();
     }
 
     /**
-     * Order Desk's room, the same in every theme: 26 px table rows and header, 28 px controls, 24 px tree rows; table
+     * Order Desk's room, the same in both themes: 26 px table rows and header, 28 px controls, 24 px tree rows; table
      * lines between the rows only.
      */
     private static void sizes(UIDefaults defaults) {

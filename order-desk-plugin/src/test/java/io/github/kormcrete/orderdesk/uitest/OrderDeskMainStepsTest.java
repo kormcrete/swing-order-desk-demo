@@ -329,7 +329,7 @@ class OrderDeskMainStepsTest {
     @Test
     void switchThemeChoosesItInViewTheme() {
         OrdersFake app = new OrdersFake();
-        app.menu("View > Theme", "Light", "Dark", "Lagoon", "Lagoon Soft", "Lagoon Dark", "Lagoon Soft Dark");
+        app.menu("View > Theme", "Light", "Dark");
 
         OrderDeskMainSteps.switchTheme(app.client(), "dark");
         OrderDeskMainSteps.switchTheme(app.client(), "Light");
@@ -341,26 +341,27 @@ class OrderDeskMainStepsTest {
     @Test
     void switchThemeTakesAWholeNameOverTheLongerOnesItStarts() {
         OrdersFake app = new OrdersFake();
-        app.menu("View > Theme", "Light", "Dark", "Lagoon", "Lagoon Soft", "Lagoon Dark", "Lagoon Soft Dark");
+        // names the app does not have: one starts the others
+        app.menu("View > Theme", "Light", "Dark", "Dark Blue", "Dark Blue Soft");
 
-        OrderDeskMainSteps.switchTheme(app.client(), "lagoon");
-        OrderDeskMainSteps.switchTheme(app.client(), "lagoon dark");
-        OrderDeskMainSteps.switchTheme(app.client(), "Lagoon Soft D");
+        OrderDeskMainSteps.switchTheme(app.client(), "dark");
+        OrderDeskMainSteps.switchTheme(app.client(), "dark blue");
+        OrderDeskMainSteps.switchTheme(app.client(), "Dark Blue S");
 
-        assertThat(app.steps()).isEqualTo(json("[{'action':'menu','path':['View','Theme','Lagoon']},"
-                + "{'action':'menu','path':['View','Theme','Lagoon Dark']},"
-                + "{'action':'menu','path':['View','Theme','Lagoon Soft Dark']}]"));
+        assertThat(app.steps()).isEqualTo(json("[{'action':'menu','path':['View','Theme','Dark']},"
+                + "{'action':'menu','path':['View','Theme','Dark Blue']},"
+                + "{'action':'menu','path':['View','Theme','Dark Blue Soft']}]"));
     }
 
     @Test
     void switchThemeThatFitsNoneNamesTheThemesAndChoosesNothing() {
         OrdersFake app = new OrdersFake();
-        app.menu("View > Theme", "Light", "Dark", "Lagoon", "Lagoon Soft", "Lagoon Dark", "Lagoon Soft Dark");
+        app.menu("View > Theme", "Light", "Dark");
 
         Throwable none = catchThrowable(() -> OrderDeskMainSteps.switchTheme(app.client(), "Solarized"));
 
         assertThat(none).isInstanceOf(DriverException.class)
-                .hasMessage("NOT_FOUND: No theme fits “Solarized”. View ▸ Theme offers: Light; Dark; Lagoon; Lagoon Soft; Lagoon Dark; Lagoon Soft Dark");
+                .hasMessage("NOT_FOUND: No theme fits “Solarized”. View ▸ Theme offers: Light; Dark");
         assertThat(app.steps()).isEmpty();
     }
 

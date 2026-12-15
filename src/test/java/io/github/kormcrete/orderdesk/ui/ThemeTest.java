@@ -1,10 +1,5 @@
 package io.github.kormcrete.orderdesk.ui;
 
-import com.formdev.flatlaf.FlatLaf;
-import io.github.kormcrete.flatlaf.lagoon.FlatLagoonDarkLaf;
-import io.github.kormcrete.flatlaf.lagoon.FlatLagoonLaf;
-import io.github.kormcrete.flatlaf.lagoon.FlatLagoonSoftDarkLaf;
-import io.github.kormcrete.flatlaf.lagoon.FlatLagoonSoftLaf;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,7 +37,6 @@ class ThemeTest {
             assertThat(UIManager.getColor(Theme.CARD_BACKGROUND)).isEqualTo(new Color(0xfafafa));
             assertThat(UIManager.getColor("TableHeader.background")).isEqualTo(UIManager.getColor("Panel.background"));
             assertThat(UIManager.getInt("Table.rowHeight")).isEqualTo(26);
-            assertThat(UIManager.getBoolean(Theme.BOXED_TABS)).isTrue();
 
             Theme.dark();
             assertThat(UIManager.getColor(Theme.MUTED)).isEqualTo(new Color(0x8a8a8a));
@@ -76,83 +70,39 @@ class ThemeTest {
     }
 
     @Test
-    void lagoonGetsOrderDesksSizesAndKeepsItsOwnStyle() {
+    void bothThemesGetOrderDesksSizes() {
         Edt.run(() -> {
-            FlatLaf.setup(new FlatLagoonLaf());   // Lagoon as it comes
-            Object tabForeground = UIManager.get("TabbedPane.foreground");
-            Object headerBackground = UIManager.get("TableHeader.background");
-
-            Theme.lagoon();
-            assertThat(UIManager.getLookAndFeel()).isInstanceOf(FlatLagoonLaf.class);
-            assertThat(UIManager.getColor(Theme.MUTED)).isEqualTo(new Color(0x6e6e6e));
-            assertThat(UIManager.getColor(Theme.CARD_BACKGROUND)).isEqualTo(new Color(0xfafafa));
-            assertThat(UIManager.getColor(Theme.SOFT_BORDER)).isEqualTo(new Color(0xdadada));
-            // the sizes Light gets: 26 px rows and header, 28 px controls, 24 px tree rows
-            assertThat(UIManager.getInt("Table.rowHeight")).isEqualTo(26);
-            assertThat(UIManager.getInt("TableHeader.height")).isEqualTo(26);
-            assertThat(UIManager.getInsets("Table.cellMargins")).isEqualTo(new Insets(2, 8, 2, 8));
-            assertThat(UIManager.getInsets("TableHeader.cellMargins")).isEqualTo(new Insets(2, 8, 2, 8));
-            assertThat(UIManager.getInsets("Button.margin")).isEqualTo(new Insets(5, 14, 5, 14));
-            assertThat(UIManager.getInsets("TextField.margin")).isEqualTo(new Insets(5, 8, 5, 8));
-            assertThat(UIManager.getInsets("ComboBox.padding")).isEqualTo(new Insets(5, 8, 5, 8));
-            assertThat(UIManager.getInsets("Spinner.padding")).isEqualTo(new Insets(5, 8, 5, 8));
-            assertThat(UIManager.getInt("Tree.rowHeight")).isEqualTo(24);
-            assertThat(UIManager.getInsets("TabbedPane.tabAreaInsets")).isEqualTo(new Insets(0, 6, 0, 6));
-            // lines between the rows only, as in Light; Lagoon's frame around the order's tabs is box enough
-            assertThat(UIManager.getBoolean("Table.showHorizontalLines")).isTrue();
-            assertThat(UIManager.getBoolean("Table.showVerticalLines")).isFalse();
-            assertThat(UIManager.getDimension("Table.intercellSpacing")).isEqualTo(new Dimension(0, 1));
-            assertThat(UIManager.getBoolean(Theme.BOXED_TABS)).isFalse();
-            // Lagoon's style stays: its tab colours and header colour
-            assertThat(UIManager.get("TabbedPane.foreground")).isEqualTo(tabForeground);
-            assertThat(UIManager.get("TableHeader.background")).isEqualTo(headerBackground);
-        });
-    }
-
-    @Test
-    void everyLagoonGetsOrderDesksSizesAndTheDarkOnesCalmCaptions() {
-        Edt.run(() -> {
-            Object[][] lagoons = {{(Runnable) Theme::lagoonSoft, FlatLagoonSoftLaf.class},
-                    {(Runnable) Theme::lagoonDark, FlatLagoonDarkLaf.class},
-                    {(Runnable) Theme::lagoonSoftDark, FlatLagoonSoftDarkLaf.class}};
-            for (Object[] lagoon : lagoons) {
-                ((Runnable) lagoon[0]).run();
-                assertThat(UIManager.getLookAndFeel().getClass()).isEqualTo(lagoon[1]);
+            for (Runnable theme : new Runnable[] {Theme::light, Theme::dark}) {
+                theme.run();
+                // 26 px rows and header, 28 px controls, 24 px tree rows
                 assertThat(UIManager.getInt("Table.rowHeight")).isEqualTo(26);
+                assertThat(UIManager.getInt("TableHeader.height")).isEqualTo(26);
+                assertThat(UIManager.getInsets("Table.cellMargins")).isEqualTo(new Insets(2, 8, 2, 8));
+                assertThat(UIManager.getInsets("TableHeader.cellMargins")).isEqualTo(new Insets(2, 8, 2, 8));
                 assertThat(UIManager.getInsets("Button.margin")).isEqualTo(new Insets(5, 14, 5, 14));
-                assertThat(UIManager.getBoolean(Theme.BOXED_TABS)).isFalse();
-                Color ground = UIManager.getColor("Panel.background");
-                Color text = UIManager.getColor("Label.foreground");
-                Color muted = UIManager.getColor(Theme.MUTED);
-                if (FlatLaf.isLafDark()) {
-                    // grey captions between the ground and the (soft) text, never brighter than the text
-                    assertThat(brightness(muted)).isBetween(brightness(ground), brightness(text));
-                    assertThat(brightness(UIManager.getColor(Theme.CARD_BACKGROUND))).isLessThan(brightness(text));
-                    assertThat(UIManager.getColor(Theme.SOFT_BORDER)).isEqualTo(UIManager.getColor("Table.gridColor"));
-                } else {
-                    assertThat(muted).isEqualTo(new Color(0x6e6e6e));
-                }
+                assertThat(UIManager.getInsets("TextField.margin")).isEqualTo(new Insets(5, 8, 5, 8));
+                assertThat(UIManager.getInsets("ComboBox.padding")).isEqualTo(new Insets(5, 8, 5, 8));
+                assertThat(UIManager.getInsets("Spinner.padding")).isEqualTo(new Insets(5, 8, 5, 8));
+                assertThat(UIManager.getInt("Tree.rowHeight")).isEqualTo(24);
+                assertThat(UIManager.getInsets("TabbedPane.tabAreaInsets")).isEqualTo(new Insets(0, 6, 0, 6));
+                // lines between the rows only
+                assertThat(UIManager.getBoolean("Table.showHorizontalLines")).isTrue();
+                assertThat(UIManager.getBoolean("Table.showVerticalLines")).isFalse();
+                assertThat(UIManager.getDimension("Table.intercellSpacing")).isEqualTo(new Dimension(0, 1));
             }
         });
     }
 
-    private static int brightness(Color c) {
-        return c.getRed() + c.getGreen() + c.getBlue();
-    }
-
     @Test
-    void lightAndDarkComeBackCleanAfterLagoon() {
+    void eachThemeComesBackCleanAfterTheOther() {
         String[] keys = {"defaultFont", "Table.rowHeight", "Button.margin", "TabbedPane.foreground",
                 "TabbedPane.tabAreaInsets", "Component.borderColor", "Panel.background", "TableHeader.background"};
         Edt.run(() -> {
             for (Runnable theme : new Runnable[] {Theme::light, Theme::dark}) {
                 theme.run();
                 Map<String, Object> before = values(keys);
-                Theme.lagoon();
-                theme.run();
-                Theme.lagoonDark();
-                theme.run();
-                Theme.lagoonSoftDark();
+                Theme.dark();
+                Theme.light();
                 theme.run();
                 assertThat(values(keys)).isEqualTo(before);
             }
